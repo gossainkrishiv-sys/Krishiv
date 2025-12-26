@@ -1,0 +1,344 @@
+<html lang="en" class=""><head>
+
+  <meta charset="UTF-8">
+  <title>CodePen Demo</title>
+
+  <meta name="robots" content="noindex">
+
+  <link rel="shortcut icon" type="image/x-icon" href="https://cpwebassets.codepen.io/assets/favicon/favicon-aec34940fbc1a6e787974dcd360f2c6b63348d4b1f4e06c77743096d55480f33.ico">
+  <link rel="mask-icon" href="https://cpwebassets.codepen.io/assets/favicon/logo-pin-b4b4269c16397ad2f0f7a01bcdf513a1994f4c94b8af2f191c09eb0d601762b1.svg" color="#111">
+  <link rel="canonical" href="https://codepen.io/pen/">
+
+  
+  
+
+  <style id="INLINE_PEN_STYLESHEET_ID">
+    
+  </style>
+
+  
+<script src="https://cpwebassets.codepen.io/assets/common/stopExecutionOnTimeout-2c7831bb44f98c1391d6a4ffda0e1fd302503391ca806e7fcc7b9b87197aec26.js"></script>
+<script src="https://cpwebassets.codepen.io/assets/editor/iframe/iframeConsoleRunner-6d8bf8b4b479137260842506acbb12717dace0823c023e08b96360e60b0840d9.js"></script>
+<script src="https://cpwebassets.codepen.io/assets/editor/iframe/iframeRefreshCSS-44fe83e49b63affec96918c9af88c0d80b209a862cf87ac46bc933074b8c557d.js"></script>
+<script src="https://cpwebassets.codepen.io/assets/editor/iframe/iframeRuntimeErrors-4f205f2c14e769b448bcf477de2938c681660d5038bc464e3700256713ebe261.js"></script>
+</head>
+
+<body>
+  
+
+
+
+
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Electronics Inventory Tracker</title>
+
+<style>
+
+    body {
+
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+        background: linear-gradient(to bottom right, #e3f2fd, #f9fbe7);
+
+        margin: 0;
+
+        padding: 20px;
+
+        color: #333;
+
+    }
+
+    h1 {
+
+        text-align: center;
+
+        color: #004080;
+
+    }
+
+    button {
+
+        padding: 12px 18px;
+
+        margin: 5px;
+
+        cursor: pointer;
+
+        border: none;
+
+        border-radius: 6px;
+
+        font-weight: bold;
+
+        color: white;
+
+    }
+
+    #voiceBtn { background: #007BFF; }
+
+    #exportBtn { background: #28a745; }
+
+    #downloadAppBtn { background: #ff9800; }
+
+    #status {
+
+        margin-top: 10px;
+
+        font-style: italic;
+
+        color: #006600;
+
+        text-align: center;
+
+    }
+
+    table {
+
+        width: 100%;
+
+        border-collapse: collapse;
+
+        margin-top: 20px;
+
+        table-layout: fixed;
+
+        background-color: #ffffffcc;
+
+        border-radius: 8px;
+
+        overflow: hidden;
+
+    }
+
+    th, td {
+
+        border: 1px solid #ccc;
+
+        padding: 10px;
+
+        text-align: left;
+
+        word-wrap: break-word;
+
+    }
+
+    th {
+
+        background-color: #004080;
+
+        color: white;
+
+    }
+
+    td[contenteditable="true"] {
+
+        background-color: #fffde7;
+
+    }
+
+    @media(max-width: 600px) {
+
+        th, td {
+
+            padding: 8px;
+
+            font-size: 14px;
+
+        }
+
+        button {
+
+            padding: 10px 12px;
+
+            font-size: 14px;
+
+        }
+
+    }
+
+</style>
+
+
+
+
+
+<h1>Electronics Inventory Tracker</h1>
+
+<div style="text-align:center">
+
+    <button id="voiceBtn" onclick="startVoice()">🎤 Add Item by Voice</button>
+
+    <button id="exportBtn" onclick="exportExcel()">💾 Export Excel</button>
+
+    <button id="downloadAppBtn" onclick="downloadApp()">📦 Download App</button>
+
+</div>
+
+<div id="status"></div>
+
+<table id="inventoryTable">
+
+    <thead>
+
+        <tr>
+
+            <th>#</th>
+
+            <th>Item Name</th>
+
+            <th>Quantity</th>
+
+            <th>Category</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+    </tbody>
+
+</table>
+
+<script>
+
+// Inventory data
+
+let inventory = [];
+
+let itemCount = 0;
+
+// Voice input
+
+function startVoice() {
+
+    const status = document.getElementById('status');
+
+    status.innerText = 'Listening... Speak now!';
+
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+    recognition.lang = 'en-US';
+
+    recognition.interimResults = false;
+
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = function(event) {
+
+        const speech = event.results[0][0].transcript;
+
+        status.innerText = `You said: "${speech}"`;
+
+        addItem(speech);
+
+    }
+
+    recognition.onerror = function(event) {
+
+        status.innerText = 'Error: ' + event.error;
+
+    }
+
+    recognition.start();
+
+}
+
+// Add item
+
+function addItem(text) {
+
+    const words = text.split(' ');
+
+    let quantity = 1, name = text, category = "General";
+
+    if (!isNaN(words[0])) {
+
+        quantity = parseInt(words[0]);
+
+        name = words.slice(1).join(' ');
+
+    }
+
+    itemCount++;
+
+    inventory.push({No: itemCount, Name: name, Quantity: quantity, Category: category});
+
+    const tbody = document.querySelector('#inventoryTable tbody');
+
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+
+        <td>${itemCount}</td>
+
+        <td contenteditable="true">${name}</td>
+
+        <td contenteditable="true">${quantity}</td>
+
+        <td contenteditable="true">${category}</td>
+
+    `;
+
+    tbody.appendChild(tr);
+
+}
+
+// Export Excel
+
+function exportExcel() {
+
+    let table = document.getElementById('inventoryTable');
+
+    let tableHTML = table.outerHTML.replace(/ /g, '%20');
+
+    let filename = 'electronics_inventory.xls';
+
+    let dataType = 'application/vnd.ms-excel';
+
+    let a = document.createElement('a');
+
+    a.href = 'data:' + dataType + ', ' + tableHTML;
+
+    a.download = filename;
+
+    a.click();
+
+}
+
+// Download full app (this HTML file)
+
+function downloadApp() {
+
+    const htmlContent = document.documentElement.outerHTML;
+
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+
+    a.href = url;
+
+    a.download = 'electronics_inventory_portable.html';
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+</script>
+
+
+
+
+  
+  
+
+
+</body></html>
